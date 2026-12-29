@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prototype quản lý bãi đỗ xe</title>
-<meta name="claude:search" content="Prototype tương tác của phần mềm quản lý bãi đỗ xe bằng tiếng Việt: đăng nhập theo vai trò, ghi nhận xe vào, tính phí và thu tiền khi xe ra, sơ đồ bãi nhìn từ trên xuống, vé tháng, ca trực và đối soát, báo cáo doanh thu, bảng giá, khu bãi, nhật ký và phân quyền. Dùng dữ liệu mẫu. Giao diện nền trắng, menu xanh biển báo, sơ đồ bãi màu nhựa đường với xe và vạch kẻ.">
+<title>Quản lý bãi đỗ xe</title>
+<meta name="claude:search" content="Phần mềm quản lý bãi đỗ xe bằng tiếng Việt: đăng nhập theo vai trò, ghi nhận xe vào, tính phí và thu tiền khi xe ra, sơ đồ bãi nhìn từ trên xuống, vé tháng, ca trực và đối soát, báo cáo doanh thu, bảng giá, khu bãi, nhật ký và phân quyền. Giao diện nền trắng, menu xanh biển báo, sơ đồ bãi màu nhựa đường với xe và vạch kẻ.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap&subset=vietnamese" rel="stylesheet">
 <style>
@@ -237,6 +237,9 @@ summary{cursor:pointer;font-weight:600}
 .login h1{font-size:34px;font-weight:800;letter-spacing:-.03em}
 .login .mark{margin-bottom:24px;background:#0b50d4;box-shadow:0 0 0 2px #0b50d4;width:52px;height:52px;font-size:30px}
 .login .field input{min-height:50px}
+.accts{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.accts p{margin:0 0 8px;font-size:14px}
+.accts button{display:grid;grid-template-columns:1fr auto 1.2fr;gap:12px;align-items:center;width:100%;min-height:44px;padding:8px 12px;margin-bottom:6px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);text-align:left;font-size:14px;cursor:pointer}
+.accts button:hover{border-color:var(--accent)}.accts small{text-align:right;color:var(--muted)}
 @media (max-width:920px){.login{grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(150px,28vh,300px) 1fr}.login form{align-self:start;padding:28px 0}}
 @media (max-width:560px){.bars,.xl{gap:4px;padding-left:40px}.bars .tot,.xl{font-size:11.5px}.xl span{min-width:0}.phead h1{font-size:27px}.card{padding:18px}.zone{padding:0}.kpi{gap:12px}.kpi .tile{padding:14px;flex-basis:140px}.tile .k,.tile .s{font-size:13px}.tile .v.money{font-size:24px}.tile.free .v,.tile.full .v{font-size:44px}}
 </style>

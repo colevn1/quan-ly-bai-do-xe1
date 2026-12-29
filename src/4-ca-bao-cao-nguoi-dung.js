@@ -14,7 +14,7 @@ function rShift(p){
 }
 function shiftStaffOpts(){const cu=curUser(),a=S.users.filter(u=>u.active&&canIn(S.matrix,u.role,'in.create'));return a.map(u=>'<option'+(u.id===cu.id?' selected':'')+'>'+esc(u.name)+'</option>').join('')||'<option>'+esc(cu.name)+'</option>'}
 function openShiftModal(){
-  modal({title:'Mở ca trực',body:'<div id="mBanner"></div><div class="field"><label for="osUser">Nhân viên trực cổng *</label><select id="osUser">'+shiftStaffOpts()+'</select></div><div class="field"><label for="osFloat">Tiền đầu ca (đ) *</label><input type="text" id="osFloat" inputmode="numeric" value="500.000" autocomplete="off">'+errH('osFloat')+'<div class="hint">Tiền lẻ để thối. Mức 500.000 đ là giá trị mẫu, cần xác nhận quy định thực tế. Tối đa 5.000.000 đ.</div></div>',
+  modal({title:'Mở ca trực',body:'<div id="mBanner"></div><div class="field"><label for="osUser">Nhân viên trực cổng *</label><select id="osUser">'+shiftStaffOpts()+'</select></div><div class="field"><label for="osFloat">Tiền đầu ca (đ) *</label><input type="text" id="osFloat" inputmode="numeric" value="500.000" autocomplete="off">'+errH('osFloat')+'<div class="hint">Tiền lẻ để thối. Tối đa 5.000.000 đ.</div></div>',
    actions:[{label:'Hủy'},{label:'Mở ca',kind:'primary',onClick:async b=>{
     setErr('osFloat','');const f=num($('#osFloat').value);
     if(isNaN(f)||f>5000000){setErr('osFloat','Nhập số tiền hợp lệ từ 0 đến 5.000.000 đ.');return focusErr()}
@@ -85,7 +85,7 @@ function paintReport(load){
    +repExtra(days)
    +'<h3 style="margin:16px 0 6px">Theo nhân viên thu</h3><div class="tw"><table><thead><tr><th>Nhân viên</th><th class="num">Lượt ra</th><th class="num">Tiền mặt</th><th class="num">Chuyển khoản</th><th class="num">Phí miễn</th><th class="num">Mất vé</th></tr></thead><tbody>'+staffRows(u.type).map(r=>'<tr><td>'+esc(r.name)+'</td><td class="num">'+r.outs+'</td><td class="num">'+vnd(r.cash)+'</td><td class="num">'+vnd(r.transfer)+'</td><td class="num">'+vnd(r.waived)+'</td><td class="num">'+r.lost+'</td></tr>').join('')+'</tbody></table></div>'
    +(u.type==='all'?'<div class="tw" style="margin:12px 0"><table><thead><tr><th>Loại xe</th><th class="num">Lượt vào</th><th class="num">Lượt ra</th><th class="num">Thu thực tế</th><th class="num">Phí miễn</th></tr></thead><tbody>'+byType.map(b=>'<tr><td>'+TYPE[b.k]+'</td><td class="num">'+b.ins+'</td><td class="num">'+b.outs+'</td><td class="num">'+vnd(b.rev)+'</td><td class="num">'+vnd(b.w)+'</td></tr>').join('')+'</tbody></table></div>':'')
-   +'<details><summary>Định nghĩa chỉ số (đề xuất, cần xác nhận)</summary><ul class="steps"><li><b>Lượt vào</b>: số lượt có giờ vào trong ngày, không tính lượt đã hủy.</li><li><b>Lượt ra</b>: số lượt có giờ ra trong ngày.</li><li><b>Thu thực tế</b>: tiền mặt + chuyển khoản của các lượt ra trong ngày, gồm cả phí mất vé, không gồm phí được miễn.</li><li><b>Phí được miễn</b>: số tiền lẽ ra phải thu nhưng Giám sát ca đã miễn.</li><li>Ngày tính theo khung 00:00–24:00 của giờ vào hoặc giờ ra. Xe qua đêm tính doanh thu vào ngày ra. Có thể muốn tính theo ca: cần xác nhận.</li><li>Dữ liệu nguồn: các lượt gửi xe trong bộ nhớ của prototype (dữ liệu mẫu cộng thao tác bạn vừa thử).</li></ul></details>';
+   +'<details><summary>Định nghĩa chỉ số (đề xuất, cần xác nhận)</summary><ul class="steps"><li><b>Lượt vào</b>: số lượt có giờ vào trong ngày, không tính lượt đã hủy.</li><li><b>Lượt ra</b>: số lượt có giờ ra trong ngày.</li><li><b>Thu thực tế</b>: tiền mặt + chuyển khoản của các lượt ra trong ngày, gồm cả phí mất vé, không gồm phí được miễn.</li><li><b>Phí được miễn</b>: số tiền lẽ ra phải thu nhưng Giám sát ca đã miễn.</li><li>Ngày tính theo khung 00:00–24:00 của giờ vào hoặc giờ ra. Xe qua đêm tính doanh thu vào ngày ra. Có thể muốn tính theo ca: cần xác nhận.</li><li>Dữ liệu nguồn: các lượt gửi xe trong hệ thống.</li></ul></details>';
 }
 
 /* ====== UI-08 Nhật ký ====== */
@@ -117,7 +117,7 @@ function aiAnswer(q){
   if(/miễn|mất vé/.test(s)){
     const from=t-7*86400e3,o=S.sessions.filter(x=>x.status==='out'&&x.outAt>=from),w=o.filter(x=>x.waived),l=o.filter(x=>x.lost);
     return '<b>7 ngày qua:</b> '+w.length+' lượt được miễn phí (tổng '+vnd(w.reduce((a,x)=>a+x.waived,0))+'), '+l.length+' lượt mất vé trên '+o.length+' lượt ra ('+(o.length?(l.length/o.length*100).toFixed(1):0)+'%).'}
-  return 'Prototype mới hiểu các câu hỏi về: giờ đông nhất, doanh thu so với hôm qua, mức lấp đầy, miễn phí và mất vé. Thử bấm một câu gợi ý bên trên.'}
+  return 'Trợ lý mới hiểu các câu hỏi về: giờ đông nhất, doanh thu so với hôm qua, mức lấp đầy, miễn phí và mất vé. Thử bấm một câu gợi ý bên trên.'}
 function aiExtra(){
   const sum=(a,f)=>a.reduce((x,s)=>x+f(s),0);
   const rows=S.shifts.slice().sort((a,b)=>b.openAt-a.openAt).slice(0,6).map(sh=>{
@@ -137,12 +137,12 @@ function rAI(){
   users.forEach(u=>{const c=cnt[u],n=c.w+c.c+c.e;find.push([n>=3?'warn':'ok',n>=3?'Nên xem':'Bình thường',u+': '+c.w+' miễn phí, '+c.c+' hủy lượt, '+c.e+' sửa biển số trong nhật ký.'])});
   bad.forEach(s=>find.push(['warn','Nên xem','Ca '+s.id+' lệch '+vnd(Math.abs(s.diff))+' ('+(s.diff<0?'thiếu':'thừa')+'). '+(s.note?esc(s.note):'Chưa có ghi chú.')]));
   if(long.length)find.push(['warn','Nên xem',long.length+' xe đỗ từ 24 giờ trở lên, nên kiểm tra xe bỏ quên hoặc nhập nhầm.']);
-  if(ok7.length&&lost7/ok7.length>0.05)find.push(['warn','Nên xem','Tỷ lệ mất vé 7 ngày là '+(lost7/ok7.length*100).toFixed(1)+'%, cao hơn ngưỡng mẫu 5%.']);
-  if(!find.length)find.push(['ok','Bình thường','Chưa thấy điểm bất thường theo các quy tắc mẫu.']);
+  if(ok7.length&&lost7/ok7.length>0.05)find.push(['warn','Nên xem','Tỷ lệ mất vé 7 ngày là '+(lost7/ok7.length*100).toFixed(1)+'%, cao hơn ngưỡng 5%.']);
+  if(!find.length)find.push(['ok','Bình thường','Chưa thấy điểm bất thường theo các quy tắc.']);
   let rec='<p class="muted">Chưa có ca đang mở để đối soát.</p>';
   if(sh){const tt=shiftTotals(sh),ss=S.sessions.filter(x=>x.status==='out'&&x.shiftOut===sh.id);
     rec='<dl class="kv" style="margin-bottom:12px"><dt>Tiền mặt dự kiến</dt><dd><b>'+vnd(tt.expected)+'</b></dd><dt>Lượt cần chú ý</dt><dd>'+ss.filter(x=>x.lost).length+' mất vé · '+ss.filter(x=>x.waived).length+' miễn phí · '+ss.filter(x=>x.method==='transfer').length+' chuyển khoản (xác nhận thủ công)</dd></dl><div class="field"><label for="aiCash">Tiền mặt đếm được (đ)</label><input type="text" id="aiCash" inputmode="numeric" autocomplete="off"></div><div id="aiDraft"></div>'}
-  $('#main').innerHTML=head('ai',' <span class="tag sim">Mô phỏng AI</span>')+banner('warn','Trợ lý chạy bằng quy tắc tính trên dữ liệu mẫu, chưa gọi mô hình AI thật. Trợ lý chỉ gợi ý, người dùng luôn là bên quyết định và xác nhận. Ngưỡng cảnh báo là giá trị mẫu, cần xác nhận.')
+  $('#main').innerHTML=head('ai',' <span class="tag sim">Mô phỏng AI</span>')+banner('warn','Trợ lý chạy bằng quy tắc tính sẵn, chưa gọi mô hình AI thật. Trợ lý chỉ gợi ý, người dùng luôn là bên quyết định và xác nhận.')
    +'<div class="grid2"><div class="card"><h2>Trợ lý đối soát cuối ca</h2>'+rec+'</div><div class="card"><h2>Phát hiện bất thường</h2>'+find.map(f=>'<div class="row" style="align-items:flex-start;margin-bottom:8px"><span class="tag '+f[0]+'">'+f[1]+'</span><span style="flex:1;min-width:0">'+f[2]+'</span></div>').join('')+'</div></div>'
    +aiExtra()+'<div class="card" style="margin-top:16px"><h2>Hỏi đáp số liệu</h2><div class="row" style="margin-bottom:10px">'+qs.map(q=>'<button class="btn sm" type="button" data-q="'+esc(q)+'">'+q+'</button>').join('')+'</div><form class="row" id="aiForm" style="flex-wrap:nowrap"><input type="text" id="aiQ" autocomplete="off" placeholder="Hỏi bằng tiếng Việt, ví dụ: giờ nào đông nhất?" aria-label="Câu hỏi"><button class="btn primary" type="submit">Hỏi</button></form><div id="aiA" style="margin-top:12px" aria-live="polite"></div></div>'
    +'<p class="muted" style="margin-top:12px">Chưa dựng: nhận diện biển số bằng camera (cần thiết bị, liên quan câu hỏi Q3), dự báo lấp đầy và gợi ý giá, gợi ý xử lý ngoại lệ (phụ thuộc Q5).</p>';
@@ -166,7 +166,7 @@ function rUsers(p){
 }
 function paintUsers(mg){
   const me=curUser();
-  $('#uBody').innerHTML=banner('info','Tài khoản demo, mật khẩu chỉ để thử. Muốn xem hệ thống dưới quyền người khác, đăng xuất rồi đăng nhập tài khoản đó; không thể đổi vai trò giữa phiên. Dùng tên giả, không nhập thông tin cá nhân thật.')
+  $('#uBody').innerHTML=banner('info','Muốn xem hệ thống dưới quyền người khác, đăng xuất rồi đăng nhập tài khoản đó; không thể đổi vai trò giữa phiên. Dùng tên giả, không nhập thông tin cá nhân thật.')
    +(mg?reqsHTML()+'<div class="row" style="margin-bottom:10px"><button class="btn primary" type="button" id="uAdd">Thêm người dùng</button></div>':'')
    +'<div class="tw"><table><thead><tr><th>Tên</th><th>Tài khoản</th><th>Vai trò</th><th>Trạng thái</th><th>Cập nhật</th>'+(mg?'<th>Thao tác</th>':'')+'</tr></thead><tbody>'
    +S.users.map(x=>'<tr><td><b>'+esc(x.name)+'</b>'+(x.id===me.id?' <span class="tag view">Bạn</span>':'')+'</td><td class="mono">'+esc(x.username)+'</td><td>'+ROLES[x.role].name+'</td><td>'+(x.active?'<span class="tag ok">Hoạt động</span>':'<span class="tag bad">Đã khóa</span>')+(x.must?' <span class="tag warn">Chờ đổi mật khẩu</span>':'')+(S.pwReqs.some(r=>r.username===x.username&&r.status==='open')?' <span class="tag view">Xin đặt lại</span>':'')+'</td><td>'+fmtDT(x.t)+'</td>'
@@ -281,17 +281,20 @@ function logout(){
   const u=curUser();if(u)audit('LOGOUT',u.username,ROLES[u.role].name);
   S.userId=null;S.role=null;S.view='dash';closeModal();resetUI();renderChrome();renderNav();renderMain();window.scrollTo(0,0);
 }
+const LOGIN_ACCTS=[['nvcong01','123456'],['admin','123456'],['qlbai','123456'],['gscasang','123456']];
 function renderLogin(){
   const pf=S.prefill;
   $('#main').innerHTML='<div class="login">'+loginArt()+'<form id="lgForm" novalidate><div class="mark" aria-hidden="true">P</div><h1>Quản lý bãi đỗ xe</h1><p class="muted" style="margin:6px 0 24px">Đăng nhập để bắt đầu ca làm việc.</p>'
    +(S.idleMsg?banner('warn','<b>Phiên đã hết hạn</b> vì không thao tác trong một lúc. Đăng nhập lại để tiếp tục.'):'')
    +'<div id="lgBanner"></div><div class="field"><label for="lgUser">Tài khoản</label><input type="text" id="lgUser" autocomplete="username" autocapitalize="none" spellcheck="false" value="'+esc(pf?pf.u:'')+'">'+errH('lgUser')+'</div>'
    +'<div class="field"><label for="lgPass">Mật khẩu</label><input type="password" id="lgPass" autocomplete="current-password">'+errH('lgPass')+'</div>'
-   +'<label class="row" style="gap:6px;margin-bottom:14px;font-size:14px"><input type="checkbox" id="lgShow"> Hiện mật khẩu</label><button class="btn primary" type="submit" id="lgGo" style="width:100%;padding:11px">Đăng nhập</button><button class="btn ghost" type="button" id="lgForgot" style="width:100%;margin-top:8px">Quên mật khẩu?</button></form>'
+   +'<label class="row" style="gap:6px;margin-bottom:14px;font-size:14px"><input type="checkbox" id="lgShow"> Hiện mật khẩu</label><button class="btn primary" type="submit" id="lgGo" style="width:100%;padding:11px">Đăng nhập</button><button class="btn ghost" type="button" id="lgForgot" style="width:100%;margin-top:8px">Quên mật khẩu?</button>'
+   +'<div class="accts"><p class="muted">Tài khoản đăng nhập (bấm để điền)</p>'+LOGIN_ACCTS.map(([un,pw],i)=>{const x=S.users.find(y=>y.username===un);return x?'<button type="button" data-acct="'+i+'"><b class="mono">'+esc(un)+'</b><span class="mono">'+esc(pw)+'</span><small>'+esc(ROLES[x.role].name)+'</small></button>':''}).join('')+'</div></form>'
    +'</div>';
   $('#lgShow').onchange=e=>{$('#lgPass').type=e.target.checked?'text':'password'};
   S.idleMsg=false;
   $('#lgForgot').onclick=forgotModal;
+  document.querySelectorAll('[data-acct]').forEach(b=>b.onclick=()=>{const [un,pw]=LOGIN_ACCTS[b.dataset.acct];$('#lgUser').value=un;$('#lgPass').value=pw;setErr('lgUser','');setErr('lgPass','');$('#lgGo').focus()});
   $('#lgForm').onsubmit=doLogin;
   (pf?$('#lgPass'):$('#lgUser')).focus();
 }

@@ -7,7 +7,7 @@ function logExp(x,how){audit('EXPORT',x.name,x.rows.length+' dòng · '+how)}
 function exportModal(x){
   const csv=toCSV(x.head,x.rows),fname='bai-do-xe-'+x.name+'-'+dayKey(now())+'.csv';
   let DL=null;try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
-  modal({title:'Xuất CSV · '+x.label,body:'<p><b>'+x.rows.length+' dòng</b>, '+x.head.length+' cột. Mở được bằng Excel hoặc Google Sheets (mã hóa UTF-8). Việc xuất được ghi vào nhật ký.</p><p class="muted">Cột: '+x.head.map(esc).join(' · ')+'.</p>'+banner('warn','File chứa biển số xe và tên nhân viên. Chỉ chia sẻ cho người có thẩm quyền. Prototype không xuất mật khẩu.'),
+  modal({title:'Xuất CSV · '+x.label,body:'<p><b>'+x.rows.length+' dòng</b>, '+x.head.length+' cột. Mở được bằng Excel hoặc Google Sheets (mã hóa UTF-8). Việc xuất được ghi vào nhật ký.</p><p class="muted">Cột: '+x.head.map(esc).join(' · ')+'.</p>'+banner('warn','File chứa biển số xe và tên nhân viên. Chỉ chia sẻ cho người có thẩm quyền. File không chứa mật khẩu.'),
    actions:[{label:'Đóng'},
     {label:'Sao chép nội dung',onClick:async()=>{try{await navigator.clipboard.writeText(csv);logExp(x,'sao chép');toast('Đã sao chép '+x.rows.length+' dòng')}catch(e){toast('Trình duyệt chặn sao chép. Dùng nút Tải file.','bad')}}},
     {label:'Tải file .csv',kind:'primary',onClick:async()=>{
@@ -38,7 +38,7 @@ setInterval(idleTick,1000);
 
 /* ----- Quên mật khẩu (mô phỏng: gửi yêu cầu cho Quản lý bãi) ----- */
 function forgotModal(){
-  modal({title:'Quên mật khẩu',body:'<div id="mBanner"></div><p class="muted">Prototype không gửi email hay tin nhắn. Yêu cầu sẽ hiện cho Quản lý bãi trong màn hình Người dùng và phân quyền; Quản lý đặt lại mật khẩu tạm và báo cho bạn.</p><div class="field"><label for="fgUser">Tài khoản *</label><input type="text" id="fgUser" autocomplete="username" autocapitalize="none">'+errH('fgUser')+'</div>',
+  modal({title:'Quên mật khẩu',body:'<div id="mBanner"></div><p class="muted">Hệ thống không gửi email hay tin nhắn. Yêu cầu sẽ hiện cho Quản lý bãi trong màn hình Người dùng và phân quyền; Quản lý đặt lại mật khẩu tạm và báo cho bạn.</p><div class="field"><label for="fgUser">Tài khoản *</label><input type="text" id="fgUser" autocomplete="username" autocapitalize="none">'+errH('fgUser')+'</div>',
    actions:[{label:'Hủy'},{label:'Gửi yêu cầu',kind:'primary',onClick:async b=>{
     setErr('fgUser','');const un=$('#fgUser').value.trim().toLowerCase();
     if(!un){setErr('fgUser','Nhập tài khoản cần đặt lại mật khẩu.');return focusErr()}
@@ -82,7 +82,7 @@ function passFilter(){
 function rPass(p){
   const mg=p==='full',u=UI.pass,R=CFG.rates.pass;
   $('#main').innerHTML=head('pass',mg?'<button class="btn primary" type="button" id="pAdd">Bán vé tháng</button>':'')
-   +banner('warn','Vé tháng là <b>đề xuất</b> chờ xác nhận (câu hỏi Q2). Giá bán mẫu: ô tô '+vnd(R.car)+'/tháng, xe máy '+vnd(R.moto)+'/tháng (30 ngày). Xe có vé tháng còn hạn không bị tính phí đỗ khi ra. Dùng ký hiệu căn hộ hoặc tên giả, prototype không lưu số điện thoại hay giấy tờ.')
+   +banner('warn','Vé tháng là <b>đề xuất</b> chờ xác nhận (câu hỏi Q2). Giá bán: ô tô '+vnd(R.car)+'/tháng, xe máy '+vnd(R.moto)+'/tháng (30 ngày). Xe có vé tháng còn hạn không bị tính phí đỗ khi ra. Dùng ký hiệu căn hộ hoặc tên giả, không lưu số điện thoại hay giấy tờ.')
    +'<div class="filters"><div class="field"><label for="pQ">Tìm biển số hoặc chủ xe</label><input type="search" id="pQ" value="'+esc(u.q)+'" autocomplete="off"></div><div class="field"><label for="pS">Trạng thái</label><select id="pS"><option value="">Tất cả</option><option value="active">Hiệu lực</option><option value="soon">Sắp hết hạn (≤ 7 ngày)</option><option value="expired">Hết hạn</option><option value="cancelled">Đã hủy</option></select></div><div class="field"><label for="pT">Loại xe</label><select id="pT"><option value="">Tất cả</option><option value="car">Ô tô</option><option value="moto">Xe máy</option></select></div></div><div id="pTable"></div>';
   $('#pS').value=u.st;$('#pT').value=u.type;
   $('#pQ').oninput=e=>{u.q=e.target.value;drawPass(mg)};$('#pS').onchange=e=>{u.st=e.target.value;drawPass(mg)};$('#pT').onchange=e=>{u.type=e.target.value;drawPass(mg)};
@@ -139,7 +139,7 @@ function passRenewModal(x){
   $('#prM').onchange=upd;bindPay('prPay');upd();
 }
 function passCancelModal(x){
-  modal({title:'Hủy vé tháng · '+fmtPlate(x.plate),body:'<div id="mBanner"></div><p>'+esc(x.holder)+' · hiệu lực đến '+fmtDay(x.to)+'. Sau khi hủy, xe tính phí như xe thường, kể cả xe đang trong bãi. <b>Prototype không tính hoàn tiền</b> phần chưa dùng (cần xác nhận chính sách).</p><div class="field"><label for="pcWhy">Lý do hủy *</label><textarea id="pcWhy"></textarea>'+errH('pcWhy')+'</div>',
+  modal({title:'Hủy vé tháng · '+fmtPlate(x.plate),body:'<div id="mBanner"></div><p>'+esc(x.holder)+' · hiệu lực đến '+fmtDay(x.to)+'. Sau khi hủy, xe tính phí như xe thường, kể cả xe đang trong bãi. <b>Không tính hoàn tiền</b> phần chưa dùng (cần xác nhận chính sách).</p><div class="field"><label for="pcWhy">Lý do hủy *</label><textarea id="pcWhy"></textarea>'+errH('pcWhy')+'</div>',
    actions:[{label:'Giữ lại'},{label:'Hủy vé tháng',kind:'danger',onClick:async b=>{
     setErr('pcWhy','');const w=$('#pcWhy').value.trim();if(w.length<5){setErr('pcWhy','Nhập lý do (ít nhất 5 ký tự).');return focusErr()}
     try{await busy(b,()=>simulate(()=>{x.status='cancelled';x.cancelReason=w;audit('PASS_CANCEL',fmtPlate(x.plate),w)}));closeModal();toast('Đã hủy vé tháng');renderMain()}
@@ -150,7 +150,7 @@ function passCancelModal(x){
 /* ====== Hủy biên lai và hoàn tiền ====== */
 function voidModal(s){
   const sh=curShift();
-  modal({title:'Hủy biên lai '+s.ticket,body:'<div id="mBanner">'+(sh?'':banner('bad','<b>Chưa có ca trực đang mở.</b> Khoản hoàn được ghi vào ca hiện tại nên cần mở ca trước.'))+'</div><p>Hoàn lại <b>'+vnd(s.paid)+'</b> cho khách ('+METHOD[s.method]+'). '+(s.method==='cash'?'Số tiền được trừ khỏi két của ca hiện tại.':'Chuyển khoản hoàn thủ công ngoài hệ thống (prototype không nối ngân hàng).')+' Xe đã ra nên không quay lại bãi. Không hoàn tác được trong prototype.</p><div class="field"><label for="vdWhy">Lý do *</label><textarea id="vdWhy"></textarea>'+errH('vdWhy')+'</div><label class="opt"><input type="checkbox" id="vdOk"><span><b>Đã hoàn tiền cho khách</b></span></label>'+errH('vdOk'),
+  modal({title:'Hủy biên lai '+s.ticket,body:'<div id="mBanner">'+(sh?'':banner('bad','<b>Chưa có ca trực đang mở.</b> Khoản hoàn được ghi vào ca hiện tại nên cần mở ca trước.'))+'</div><p>Hoàn lại <b>'+vnd(s.paid)+'</b> cho khách ('+METHOD[s.method]+'). '+(s.method==='cash'?'Số tiền được trừ khỏi két của ca hiện tại.':'Chuyển khoản hoàn thủ công ngoài hệ thống.')+' Xe đã ra nên không quay lại bãi. Không hoàn tác được.</p><div class="field"><label for="vdWhy">Lý do *</label><textarea id="vdWhy"></textarea>'+errH('vdWhy')+'</div><label class="opt"><input type="checkbox" id="vdOk"><span><b>Đã hoàn tiền cho khách</b></span></label>'+errH('vdOk'),
    actions:[{label:'Giữ nguyên'},{label:'Hủy biên lai',kind:'danger',onClick:async b=>{
     setErr('vdWhy','');setErr('vdOk','');const w=$('#vdWhy').value.trim();let bad=false;
     if(w.length<5){setErr('vdWhy','Nhập lý do (ít nhất 5 ký tự).');bad=true}if(!$('#vdOk').checked){setErr('vdOk','Tick xác nhận đã hoàn tiền cho khách.');bad=true}
@@ -167,13 +167,13 @@ function rRates(p){
   const f=(id,label,val,hint)=>'<div class="field"><label for="'+id+'">'+label+'</label><input type="text" id="'+id+'" inputmode="numeric" value="'+val+'"'+dis+'>'+errH(id)+(hint?'<div class="hint">'+hint+'</div>':'')+'</div>';
   const g3='<div class="grid3" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">';
   const grp=(k,pre)=>'<h3>'+TYPE[k]+'</h3>'+g3+f(pre+'Hour','Giá mỗi giờ (đ)',nf.format(R[k].hour))+f(pre+'Cap','Trần mỗi 24 giờ (đ)',nf.format(R[k].cap))+f(pre+'Lost','Phí mất vé (đ)',nf.format(R[k].lost))+'</div>';
-  $('#main').innerHTML=head('rates')+banner('warn','Toàn bộ giá trên đây là <b>giá mẫu để demo</b>, chưa phải bảng giá của bãi. Cần xác nhận mô hình tính phí thực tế.')+'<div class="grid2"><form class="card" id="rForm" novalidate><h2>Bảng giá đang áp dụng</h2><div id="rBanner"></div>'+grp('car','rc')+grp('moto','rm')
+  $('#main').innerHTML=head('rates')+'<div class="grid2"><form class="card" id="rForm" novalidate><h2>Bảng giá đang áp dụng</h2><div id="rBanner"></div>'+grp('car','rc')+grp('moto','rm')
    +'<h3>Chung</h3>'+f('rGrace','Thời gian miễn phí (phút)',R.grace,'Từ 0 đến 60 phút.')
    +'<h3>Phụ thu đêm (22:00 đến 06:00)</h3><label class="opt" style="margin-bottom:10px"><input type="checkbox" id="rnOn"'+(N.on?' checked':'')+dis+'><span><b>Bật phụ thu đêm</b><small>Mỗi đêm xe còn trong bãi qua khung giờ này cộng một khoản cố định, không bị trần ngày giới hạn.</small></span></label>'+g3+f('rnCar','Ô tô (đ/đêm)',nf.format(N.car))+f('rnMoto','Xe máy (đ/đêm)',nf.format(N.moto))+'</div>'
    +'<h3>Giá vé tháng (30 ngày)</h3>'+g3+f('rpCar','Ô tô (đ/tháng)',nf.format(R.pass.car))+f('rpMoto','Xe máy (đ/tháng)',nf.format(R.pass.moto))+'</div>'
    +(edit?'<button class="btn primary" type="submit" id="rSave" style="margin-top:6px">Lưu bảng giá</button><p class="muted" style="margin-bottom:0">Giá mới chỉ áp dụng cho lần thu phí sau khi lưu. Lượt đã thu không đổi.</p>':'<p class="muted" style="margin-bottom:0">Chỉ người có quyền sửa bảng giá (mặc định Quản lý bãi) được lưu thay đổi. Vai trò hiện tại chỉ xem.</p>')+'</form>'
    +'<div class="card"><h2>Thử tính phí</h2><p class="muted">Dùng bảng giá đang lưu: tính theo giờ, làm tròn lên, có trần mỗi 24 giờ, cộng phụ thu đêm nếu bật.</p><div class="grid3" style="grid-template-columns:repeat(auto-fit,minmax(100px,1fr))"><div class="field"><label for="cT">Loại xe</label><select id="cT"><option value="car">Ô tô</option><option value="moto">Xe máy</option></select></div><div class="field"><label for="cS">Giờ vào (0–23)</label><input type="text" id="cS" inputmode="numeric" value="8"></div><div class="field"><label for="cH">Đỗ (giờ)</label><input type="text" id="cH" inputmode="numeric" value="3"></div><div class="field"><label for="cM">Đỗ (phút)</label><input type="text" id="cM" inputmode="numeric" value="0"></div></div><div id="cOut" class="tile"></div></div></div>'
-   +'<div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Mã giảm giá</h2>'+(edit?'<button class="btn primary" type="button" id="vAdd">Thêm mã</button>':'')+'</div><p class="muted">Áp dụng ở màn hình Xe ra, chỉ giảm phí đỗ xe (không giảm phí mất vé), không dùng cùng miễn phí. Mã và mức giảm ở đây là dữ liệu mẫu.</p><div id="vTable"></div></div>';
+   +'<div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Mã giảm giá</h2>'+(edit?'<button class="btn primary" type="button" id="vAdd">Thêm mã</button>':'')+'</div><p class="muted">Áp dụng ở màn hình Xe ra, chỉ giảm phí đỗ xe (không giảm phí mất vé), không dùng cùng miễn phí.</p><div id="vTable"></div></div>';
   const calc=()=>{const h=num($('#cH').value),m=num($('#cM').value),st=num($('#cS').value),el=$('#cOut');if(isNaN(h)||isNaN(m)||isNaN(st)||st>23){el.innerHTML='<div class="k">Phí</div><div class="s">Nhập giờ vào từ 0 đến 23, giờ và phút đỗ là số nguyên không âm.</div>';return}const a=new Date();a.setHours(st,0,0,0);const dur=(h*60+m)*60000,fe=calcFee($('#cT').value,a.getTime(),a.getTime()+dur);el.innerHTML='<div class="k">Phí cho '+fmtDur(h*60+m)+' (vào '+pad(st)+':00)</div><div class="v">'+vnd(fe.fee)+'</div><div class="s">'+fe.detail+'</div>'};
   ['cT','cS','cH','cM'].forEach(i=>$('#'+i).oninput=calc);calc();
   drawVouchers(edit);
@@ -219,11 +219,11 @@ const maxOcc=z=>inLot().filter(s=>s.zone===z.id).reduce((a,s)=>Math.max(a,parseI
 function rZones(p){
   const mg=p==='full',inn=inLot();
   $('#main').innerHTML=head('zones',mg?'<button class="btn primary" type="button" id="zAdd">Thêm khu</button>':'')
-   +banner('info','Khu bãi theo loại xe. Khu <b>không xóa được</b> (còn lịch sử), chỉ đóng khi không còn xe. Chỗ hỏng không nhận xe và không tính vào sức chứa. Số liệu là dữ liệu mẫu.')
+   +banner('info','Khu bãi theo loại xe. Khu <b>không xóa được</b> (còn lịch sử), chỉ đóng khi không còn xe. Chỗ hỏng không nhận xe và không tính vào sức chứa.')
    +'<div class="tw"><table><thead><tr><th>Khu</th><th>Loại xe</th><th class="num">Sức chứa</th><th class="num">Chỗ hỏng</th><th class="num">Đang đỗ</th><th class="num">Còn trống</th><th>Trạng thái</th>'+(mg?'<th>Thao tác</th>':'')+'</tr></thead><tbody>'
    +CFG.zones.map(z=>{const o=inn.filter(s=>s.zone===z.id).length;return '<tr><td><b>'+esc(z.name)+'</b> <span class="mono muted">'+z.id+'</span></td><td>'+TYPE[z.type]+'</td><td class="num">'+z.cap+'</td><td class="num">'+z.broken.length+'</td><td class="num">'+o+'</td><td class="num">'+(z.open?Math.max(0,zcap(z)-o):'—')+'</td><td>'+(z.open?'<span class="tag ok">Đang mở</span>':'<span class="tag mute">Đã đóng</span>')+'</td>'
      +(mg?'<td><div class="row"><button class="btn sm" type="button" data-za="edit" data-id="'+z.id+'">Sửa</button><button class="btn sm" type="button" data-za="slots" data-id="'+z.id+'"'+(z.open?'':' disabled')+'>Chỗ hỏng</button><button class="btn sm" type="button" data-za="tog" data-id="'+z.id+'">'+(z.open?'Đóng khu':'Mở lại')+'</button></div></td>':'')+'</tr>'}).join('')+'</tbody></table></div>'
-   +'<div class="card" style="margin-top:16px;max-width:560px"><h2>Ngưỡng cảnh báo</h2><form id="wForm" novalidate><div class="field"><label for="wFree">Cảnh báo khi một khu còn từ … chỗ trở xuống</label><input type="text" id="wFree" inputmode="numeric" value="'+CFG.warnFree+'"'+(mg?'':' disabled')+'>'+errH('wFree')+'<div class="hint">Từ 0 đến 20. Hiện ở màn hình Tổng quan. Ngưỡng xe đỗ lâu cố định 24 giờ (giá trị mẫu).</div></div>'+(mg?'<button class="btn" type="submit" id="wSave">Lưu ngưỡng</button>':'')+'</form></div>';
+   +'<div class="card" style="margin-top:16px;max-width:560px"><h2>Ngưỡng cảnh báo</h2><form id="wForm" novalidate><div class="field"><label for="wFree">Cảnh báo khi một khu còn từ … chỗ trở xuống</label><input type="text" id="wFree" inputmode="numeric" value="'+CFG.warnFree+'"'+(mg?'':' disabled')+'>'+errH('wFree')+'<div class="hint">Từ 0 đến 20. Hiện ở màn hình Tổng quan. Ngưỡng xe đỗ lâu cố định 24 giờ.</div></div>'+(mg?'<button class="btn" type="submit" id="wSave">Lưu ngưỡng</button>':'')+'</form></div>';
   if(!mg)return;
   $('#zAdd').onclick=zoneAddModal;
   $$('[data-za]').forEach(b=>b.onclick=()=>{const z=CFG.zones.find(x=>x.id===b.dataset.id),a=b.dataset.za;a==='edit'?zoneEditModal(z):a==='slots'?slotsModal(z):zoneToggle(z)});

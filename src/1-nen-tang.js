@@ -164,9 +164,9 @@ function seed(){
       const s=mk({plate:genPlate(rnd,type),type,zone:z.id,slot:z.id+'-'+pad(1+Math.floor(rnd()*z.cap)),inAt,outAt,status:'out',shiftIn:sId(inAt),shiftOut:sId(outAt)});
       const r=rnd();
       s.fee=calcFee(type,inAt,outAt).fee;
-      if(r<0.03){s.lost=true;s.lostFee=CFG.rates[type].lost;s.note='Khách mất vé (dữ liệu mẫu)'}
+      if(r<0.03){s.lost=true;s.lostFee=CFG.rates[type].lost;s.note='Khách mất vé'}
       const payable=s.fee+s.lostFee;
-      if(r>=0.03&&r<0.06&&payable>0){s.waived=payable;s.waiveReason='Xe nội bộ được duyệt (dữ liệu mẫu)';s.method='waived'}
+      if(r>=0.03&&r<0.06&&payable>0){s.waived=payable;s.waiveReason='Xe nội bộ được duyệt';s.method='waived'}
       else if(payable===0)s.method='none';
       else{s.paid=payable;s.method=rnd()<0.6?'cash':'transfer'}
       S.sessions.push(s);
@@ -181,11 +181,11 @@ function seed(){
   for(let d=6;d>=1;d--){
     const ds=new Date(today);ds.setDate(ds.getDate()-d);const id=sId(ds);
     const cash=S.sessions.filter(s=>s.shiftOut===id&&s.method==='cash').reduce((a,s)=>a+s.paid,0),exp=500000+cash,diff=d===3?-5000:0;
-    S.shifts.push({id,user:'NV Cổng 0'+(1+d%2),openAt:ds.getTime()+6*3600e3,closeAt:ds.getTime()+22*3600e3,float:500000,expected:exp,counted:exp+diff,diff,note:diff?'Thiếu tiền lẻ, đã báo giám sát (dữ liệu mẫu)':'',status:'closed'});
+    S.shifts.push({id,user:'NV Cổng 0'+(1+d%2),openAt:ds.getTime()+6*3600e3,closeAt:ds.getTime()+22*3600e3,float:500000,expected:exp,counted:exp+diff,diff,note:diff?'Thiếu tiền lẻ, đã báo giám sát':'',status:'closed'});
   }
   S.shifts.push({id:sId(t0),user:'NV Cổng 01',openAt:t0-240*60000,closeAt:null,float:500000,status:'open'});
   const mkPass=(id,type,holder,fromD,toD)=>({id,plate:genPlate(rnd,type),type,holder,from:sod(t0+fromD*864e5),to:eod(t0+toD*864e5),status:'active',t:t0+fromD*864e5,pays:[{t:t0+fromD*864e5,price:CFG.rates.pass[type],method:'transfer',shift:null,by:'QL Bãi',months:1}]});
-  S.passes=[mkPass('P1','car','Cư dân căn 1203',-20,10),mkPass('P2','moto','Cư dân căn 0804',-27,3),mkPass('P3','car','Khách thuê cố định (mẫu)',-35,-5),mkPass('P4','moto','Cư dân căn 1501',-10,20)];
+  S.passes=[mkPass('P1','car','Cư dân căn 1203',-20,10),mkPass('P2','moto','Cư dân căn 0804',-27,3),mkPass('P3','car','Khách thuê cố định',-35,-5),mkPass('P4','moto','Cư dân căn 1501',-10,20)];
   S.passSeq=5;
   const c1=S.sessions.find(x=>x.status==='in'&&x.type==='car');if(c1){c1.plate=S.passes[0].plate;c1.pass='P1'}
   S.vouchers=[{code:'GIAM10',kind:'percent',value:10,until:eod(t0+30*864e5),limit:100,used:12,active:true},{code:'HOTRO20K',kind:'fixed',value:20000,until:eod(t0+14*864e5),limit:50,used:3,active:true},{code:'MIEN1H',kind:'hours',value:1,until:eod(t0+7*864e5),limit:20,used:20,active:true},{code:'HETHAN50',kind:'percent',value:50,until:eod(t0-2*864e5),limit:10,used:1,active:true}];
@@ -269,10 +269,10 @@ function renderNav(){
 }
 function go(id){if(id!==S.view){if(UI.in.done)UI.in={type:'car',slot:null,done:null};if(UI.out.done)UI.out={q:'',sel:null,lost:false,lostNote:'',waive:false,waiveReason:'',waiveNote:'',method:'cash',recv:'',tconf:false,vc:'',vcIn:'',inv:false,invName:'',invMst:'',done:null}}S.view=id;closeModal();renderNav();renderMain();window.scrollTo(0,0);$('#main').focus({preventScroll:true})}
 function renderNoPerm(sc){
-  $('#main').innerHTML=head(sc.id)+'<div class="card" style="max-width:640px"><h2>Không đủ quyền</h2><p>Vai trò <b>'+ROLES[S.role].name+'</b> chưa được cấp quyền dùng màn hình <b>'+sc.label+'</b>. Hiện dành cho: <b>'+(ROLE_KEYS.filter(k=>permFor(k,sc)!=='none').map(k=>ROLES[k].name).join(', ')||'chưa vai trò nào')+'</b>.</p><p class="muted">Đây là trạng thái “không đủ quyền” của prototype. Quản lý bãi đổi quyền ở màn hình Người dùng và phân quyền. Hệ thống thật cần đăng nhập và kiểm tra quyền phía máy chủ.</p><button class="btn primary" type="button" id="backDash">Về Tổng quan</button></div>';
+  $('#main').innerHTML=head(sc.id)+'<div class="card" style="max-width:640px"><h2>Không đủ quyền</h2><p>Vai trò <b>'+ROLES[S.role].name+'</b> chưa được cấp quyền dùng màn hình <b>'+sc.label+'</b>. Hiện dành cho: <b>'+(ROLE_KEYS.filter(k=>permFor(k,sc)!=='none').map(k=>ROLES[k].name).join(', ')||'chưa vai trò nào')+'</b>.</p><p class="muted">Quản lý bãi đổi quyền ở màn hình Người dùng và phân quyền.</p><button class="btn primary" type="button" id="backDash">Về Tổng quan</button></div>';
   $('#backDash').onclick=()=>go('dash');
 }
-function renderLocked(){const u=curUser();$('#main').innerHTML='<div class="card" style="max-width:640px"><h2>Tài khoản đã bị khóa</h2><p>Tài khoản <b>'+esc(u.name)+'</b> ('+ROLES[u.role].name+') đang bị khóa nên không dùng được chức năng nào, trừ tài liệu prototype.</p><p class="muted">Quản lý bãi có thể mở khóa ở màn hình Người dùng và phân quyền. Đăng xuất và dùng tài khoản khác để tiếp tục.</p></div>'}
+function renderLocked(){const u=curUser();$('#main').innerHTML='<div class="card" style="max-width:640px"><h2>Tài khoản đã bị khóa</h2><p>Tài khoản <b>'+esc(u.name)+'</b> ('+ROLES[u.role].name+') đang bị khóa nên không dùng được chức năng nào.</p><p class="muted">Quản lý bãi có thể mở khóa ở màn hình Người dùng và phân quyền. Đăng xuất và dùng tài khoản khác để tiếp tục.</p></div>'}
 function renderMain(){
   if(!S.userId)return renderLogin();
   if(curUser().must)return renderForcePw();
